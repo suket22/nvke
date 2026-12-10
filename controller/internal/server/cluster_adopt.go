@@ -141,6 +141,9 @@ func (s *clusterService) readAdoption(ctx context.Context, req *api.SelfAdoptClu
 	if req.Nico.SiteID == uuid.Nil || req.Nico.VpcID == uuid.Nil {
 		return nil, nil, newBadRequestErrorf("nico.siteID and nico.vpcID are required: NVKE creates worker machines in that site and VPC")
 	}
+	if req.Nico.Karpenter != nil {
+		return nil, nil, newBadRequestErrorf("nico.karpenter is not supported when adopting a cluster")
+	}
 	if err := s.validateCNIChoice(string(req.CniPlugin), req.CniVersion); err != nil {
 		return nil, nil, newBadRequestErrorf("%s", err)
 	}

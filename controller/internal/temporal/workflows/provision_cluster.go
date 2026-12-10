@@ -64,7 +64,7 @@ func provisionCluster(ctx workflow.Context, input ProvisionClusterInput) error {
 			return err
 		}
 
-		// This could be expanded into an add-on system later, but for now this is the only thing we install after cluster creation
+		// Install cluster services after the API and pod network have been initialized.
 		if err := installKubeLocalDNS(ctx, input.ClusterID); err != nil {
 			return fmt.Errorf("failed to install kube-local-dns: %w", err)
 		}
@@ -74,6 +74,9 @@ func provisionCluster(ctx workflow.Context, input ProvisionClusterInput) error {
 			if err := labelSystemNamespacesForPSA(ctx, input.ClusterID, "Labeling system namespaces for Pod Security Admission"); err != nil {
 				return err
 			}
+		}
+		if err := installKarpenter(ctx, input.ClusterID); err != nil {
+			return err
 		}
 	}
 

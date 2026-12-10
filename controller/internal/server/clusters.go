@@ -573,7 +573,7 @@ func validateCreateNicoClusterProvider(req *api.CreateClusterRequest) error {
 	if req.Nico.VpcID == uuid.Nil {
 		return fmt.Errorf("nico.vpcID is required to create a nico cluster")
 	}
-	return nil
+	return validateCreateKarpenterConfig(req)
 }
 
 func validateCreateLaunchLayerClusterProvider(req *api.CreateClusterRequest) error {
@@ -1681,9 +1681,10 @@ func apiNicoClusterProviderFromDB(nicoClusterProvider *db.NicoClusterProvider) *
 		return nil
 	}
 	return &api.NicoClusterProvider{
-		OrgID:  nicoClusterProvider.OrgID,
-		SiteID: nicoClusterProvider.SiteID,
-		VpcID:  nicoClusterProvider.VpcID,
+		OrgID:     nicoClusterProvider.OrgID,
+		SiteID:    nicoClusterProvider.SiteID,
+		VpcID:     nicoClusterProvider.VpcID,
+		Karpenter: apiKarpenterConfigFromDB(nicoClusterProvider.Karpenter),
 	}
 }
 
@@ -1735,9 +1736,10 @@ func DBClusterFromAPI(req *api.CreateClusterRequest) (db.Cluster, error) {
 	switch {
 	case req.Nico != nil:
 		cluster.SetNicoProvider(db.NicoClusterProvider{
-			OrgID:  req.Nico.OrgID,
-			SiteID: req.Nico.SiteID,
-			VpcID:  req.Nico.VpcID,
+			OrgID:     req.Nico.OrgID,
+			SiteID:    req.Nico.SiteID,
+			VpcID:     req.Nico.VpcID,
+			Karpenter: dbKarpenterConfigFromAPI(req.Nico.Karpenter),
 		})
 	case req.Infra != nil:
 		capiCluster, err := rawManifestFromObject(req.Infra.Cluster)

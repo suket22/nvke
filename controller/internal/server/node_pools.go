@@ -258,6 +258,9 @@ func validateCloudInitFiles(files []api.CloudInitFile) error {
 }
 
 func (s *nodePoolService) validateCreateNodePoolRequest(cluster db.Cluster, req *api.CreateNodePoolRequest) error {
+	if !req.ControlPlane && cluster.Nico != nil && cluster.Nico.Karpenter != nil {
+		return newBadRequestErrorf("NVKE worker node pools are disabled for Karpenter-managed clusters; create a Kubernetes Karpenter NodePool instead")
+	}
 	if err := naming.ValidateNodeNamePrefix(cluster.Name, req.NodeNamePrefix); err != nil {
 		return err
 	}

@@ -54,6 +54,9 @@ func teardownCluster(ctx workflow.Context, input TeardownClusterInput) error {
 	if input.Adopted {
 		return forgetAdoptedCluster(ctx, input.ClusterID)
 	}
+	if err := removeKarpenter(ctx, input.ClusterID); err != nil {
+		return err
+	}
 
 	if err := teardownNodePools(ctx, input.ClusterID); err != nil {
 		return fmt.Errorf("failed to teardown worker nodes: %w", err)

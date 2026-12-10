@@ -57,11 +57,14 @@ func TestTeardownClusterDeletesCAPIClusterBeforeClusterRow(t *testing.T) {
 	a := activities.NewActivities(config.Config{}, nil, nil, nil, "", nil, "")
 
 	env.OnActivity(a.UpdateClusterConditions, mock.Anything, mock.Anything).Return(nil).Maybe()
+	env.OnActivity(a.RemoveKarpenter, mock.Anything, clusterID).
+		Run(func(mock.Arguments) { rec.record("RemoveKarpenter") }).Return(nil).Once()
 	env.OnActivity(a.TriggerClusterTeardownNodePools, mock.Anything, mock.Anything).
 		Return(activities.TriggerClusterTeardownNodePoolsResult{}, nil)
 	env.OnActivity(a.WaitForClusterNodePoolsDeleted, mock.Anything, mock.Anything).
 		Return(activities.WaitForClusterNodePoolsDeletedResult{}, nil)
 	env.OnActivity(a.TriggerClusterTeardownControlPlaneNodes, mock.Anything, mock.Anything).
+		Run(func(mock.Arguments) { rec.record("TeardownControlPlaneNodes") }).
 		Return(activities.TriggerClusterTeardownControlPlaneNodesResult{}, nil)
 	env.OnActivity(a.WaitForClusterControlPlaneNodesDeleted, mock.Anything, mock.Anything).
 		Return(activities.WaitForClusterControlPlaneNodesDeletedResult{}, nil)
@@ -91,6 +94,8 @@ func TestTeardownClusterDeletesCAPIClusterBeforeClusterRow(t *testing.T) {
 	require.NotEqual(t, -1, rowIdx, "DeleteCluster should run")
 	assert.Less(t, capiIdx, rowIdx,
 		"the CAPI cluster (and, via GC, its owned tenant-access Secrets) must be deleted before the cluster row")
+	assert.Less(t, rec.indexOf("RemoveKarpenter"), rec.indexOf("TeardownControlPlaneNodes"),
+		"Karpenter must release its workers while the controller and workload API still run")
 }
 
 // TestTeardownClusterForgetsAnAdoptedCluster pins that deleting an adopted

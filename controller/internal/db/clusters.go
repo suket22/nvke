@@ -41,9 +41,17 @@ const (
 )
 
 type NicoClusterProvider struct {
-	OrgID  string    `json:"org_id,omitempty"`
-	SiteID uuid.UUID `json:"site_id,omitempty"`
-	VpcID  uuid.UUID `json:"vpc_id,omitempty"`
+	OrgID     string           `json:"org_id,omitempty"`
+	SiteID    uuid.UUID        `json:"site_id,omitempty"`
+	VpcID     uuid.UUID        `json:"vpc_id,omitempty"`
+	Karpenter *KarpenterConfig `json:"karpenter,omitempty"`
+}
+
+// KarpenterConfig opts a NICo cluster into Karpenter-managed workers.
+// Both resources are supplied by the operator in the management namespace.
+type KarpenterConfig struct {
+	ManifestConfigMapName string `json:"manifest_config_map_name"`
+	CredentialsSecretName string `json:"credentials_secret_name"`
 }
 
 type CAPIClusterProvider struct {

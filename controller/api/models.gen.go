@@ -664,7 +664,7 @@ type CreateClusterRequest struct {
 	// `cniPlugin` omitted or set to another plugin, only the defaults are accepted.
 	Network *ClusterNetworkCreateConfig `json:"network,omitempty"`
 
-	// Nico NICo identifiers for the cluster. Fixed at creation.
+	// Nico NICo identifiers and optional Karpenter installation for the cluster. Fixed at creation.
 	Nico *NicoClusterProvider `json:"nico,omitempty"`
 }
 
@@ -871,6 +871,21 @@ type InfraNodeSetProvider struct {
 
 	// PreKubeadmCommands Cloud-init runcmd entries for CAPI-backed nodes
 	PreKubeadmCommands []string `json:"preKubeadmCommands,omitempty"`
+}
+
+// KarpenterConfig Opt in to Karpenter-managed NICo workers at cluster creation. Initial NVKE
+// worker node pools must be omitted or empty, and subsequent NVKE worker
+// node pool creation is rejected. Additional worker pools use Kubernetes
+// Karpenter resources. Both references name operator-managed resources in
+// the management namespace. Not supported when adopting a cluster.
+type KarpenterConfig struct {
+	// CredentialsSecretName Secret containing the dedicated tenant-scoped NICo token supplied by
+	// the operator. It must have the label
+	// nvke.nvidia.com/karpenter-cluster-name set to the cluster's name.
+	CredentialsSecretName string `json:"credentialsSecretName"`
+
+	// ManifestConfigMapName Trusted ConfigMap containing crds.yaml, controller.yaml and defaults.yaml for the pinned provider installation.
+	ManifestConfigMapName string `json:"manifestConfigMapName"`
 }
 
 // LaunchLayerClusterOwner The LaunchLayer identity requests are attributed to.
@@ -1116,8 +1131,15 @@ type MachineHealthIssue struct {
 	Details string `json:"details,omitempty"`
 }
 
-// NicoClusterProvider NICo identifiers for the cluster. Fixed at creation.
+// NicoClusterProvider NICo identifiers and optional Karpenter installation for the cluster. Fixed at creation.
 type NicoClusterProvider struct {
+	// Karpenter Opt in to Karpenter-managed NICo workers at cluster creation. Initial NVKE
+	// worker node pools must be omitted or empty, and subsequent NVKE worker
+	// node pool creation is rejected. Additional worker pools use Kubernetes
+	// Karpenter resources. Both references name operator-managed resources in
+	// the management namespace. Not supported when adopting a cluster.
+	Karpenter *KarpenterConfig `json:"karpenter,omitempty"`
+
 	// OrgID Organization that owns the cluster.
 	OrgID string `json:"orgID,omitempty"`
 
@@ -1746,7 +1768,7 @@ type SelfAdoptClusterRequest struct {
 	// Name Cluster name. Lowercase DNS label, unique per management plane. Worker node names are derived from it.
 	Name string `json:"name"`
 
-	// Nico NICo identifiers for the cluster. Fixed at creation.
+	// Nico NICo identifiers and optional Karpenter installation for the cluster. Fixed at creation.
 	Nico NicoClusterProvider `json:"nico"`
 }
 

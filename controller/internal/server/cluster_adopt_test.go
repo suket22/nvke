@@ -105,6 +105,7 @@ func TestReadAdoption(t *testing.T) {
 		{name: "name too long", mutate: func(r *api.SelfAdoptClusterRequest) { r.Name = strings.Repeat("a", 80) }, wantBad: "cluster name"},
 		{name: "no NICo site", mutate: func(r *api.SelfAdoptClusterRequest) { r.Nico.SiteID = uuid.Nil }, wantBad: "nico.siteID and nico.vpcID are required"},
 		{name: "no NICo VPC", mutate: func(r *api.SelfAdoptClusterRequest) { r.Nico.VpcID = uuid.Nil }, wantBad: "nico.siteID and nico.vpcID are required"},
+		{name: "Karpenter installation", mutate: func(r *api.SelfAdoptClusterRequest) { r.Nico.Karpenter = &api.KarpenterConfig{} }, wantBad: "nico.karpenter is not supported when adopting a cluster"},
 		{name: "invalid CNI version", mutate: func(r *api.SelfAdoptClusterRequest) { r.CniVersion = ptr.To("v2.4") }, wantBad: "invalid CNI version"},
 		{name: "a Cluster API Cluster already has the name", cluster: withCluster(existingCAPICluster), wantBad: "Cluster API Cluster nvke-system/site already exists"},
 		{name: "no control-plane node", cluster: []ctrlclient.Object{adoptTestNode("worker-1", "10.0.0.9", false), adoptTestKubeadmConfig(adoptTestClusterConfiguration)}, wantBad: "no Node labeled"},
